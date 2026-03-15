@@ -1,0 +1,181 @@
+# ✦ AI Chatbot — LangGraph + Streamlit
+
+A conversational AI chatbot built with **LangGraph** for stateful graph-based conversation management and **Streamlit** for a clean, modern chat UI. Powered by **Meta's LLaMA 3.1** via Groq's ultra-fast inference API.
+
+---
+
+## 📸 Features
+
+- 🧠 **Stateful conversations** — remembers context across turns using LangGraph's `InMemorySaver`
+- ⚡ **Fast inference** — powered by Groq's LPU hardware running LLaMA 3.1 8B
+- 💬 **Clean chat UI** — dark-themed Streamlit interface with styled bubbles
+- 🔁 **Session persistence** — chat history preserved across Streamlit reruns via `st.session_state`
+- 🔐 **Secure config** — API keys managed via `.env` file
+
+---
+
+## 🗂️ Project Structure
+
+```
+📦 project-root/
+├── Backend.py        # LangGraph graph, LLM setup, chatbot logic
+├── frontend.py       # Streamlit UI — chat interface
+├── .env              # Environment variables (API keys) — never commit this
+├── requirements.txt  # Python dependencies
+└── README.md
+```
+
+---
+
+## ⚙️ Tech Stack
+
+| Layer | Technology |
+|---|---|
+| **LLM** | Meta LLaMA 3.1 8B Instant (via Groq) |
+| **LLM Inference** | [Groq API](https://groq.com/) |
+| **Conversation Graph** | [LangGraph](https://github.com/langchain-ai/langgraph) |
+| **LLM Framework** | [LangChain](https://github.com/langchain-ai/langchain) |
+| **Frontend / UI** | [Streamlit](https://streamlit.io/) |
+| **Env Management** | python-dotenv |
+| **Language** | Python 3.10+ |
+
+---
+
+## 📦 Libraries
+
+### Backend (`Backend.py`)
+
+| Library | Purpose |
+|---|---|
+| `langchain-groq` | LangChain wrapper for Groq's LLM API |
+| `langchain-core` | Base message types (`BaseMessage`, `HumanMessage`, etc.) |
+| `langgraph` | StateGraph, node/edge wiring, memory checkpointing |
+| `python-dotenv` | Loads `.env` variables into environment |
+| `typing` | `TypedDict`, `Annotated` for type-safe state definition |
+
+### Frontend (`frontend.py`)
+
+| Library | Purpose |
+|---|---|
+| `streamlit` | Web UI framework — chat layout, input, session state |
+| `langchain-core` | `HumanMessage` for wrapping user input |
+
+---
+
+## 🚀 Getting Started
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/your-username/your-repo-name.git
+cd your-repo-name
+```
+
+### 2. Create and activate a virtual environment
+
+```bash
+python -m venv venv
+
+# Windows
+venv\Scripts\activate
+
+# macOS / Linux
+source venv/bin/activate
+```
+
+### 3. Install dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+### 4. Set up environment variables
+
+Create a `.env` file in the root directory:
+
+```env
+GROQ_API_KEY=your_groq_api_key_here
+```
+
+> Get your free Groq API key at [console.groq.com](https://console.groq.com)
+
+### 5. Run the app
+
+```bash
+streamlit run frontend.py
+```
+
+Then open [http://localhost:8501](http://localhost:8501) in your browser.
+
+---
+
+## 📄 requirements.txt
+
+```
+streamlit
+langchain-groq
+langchain-core
+langgraph
+python-dotenv
+```
+
+---
+
+## 🧠 How It Works
+
+```
+User types message
+       │
+       ▼
+  Streamlit UI (frontend.py)
+       │   wraps input as HumanMessage
+       ▼
+  LangGraph Graph (Backend.py)
+       │
+       ├── START
+       │      │
+       │   chat_node  ──►  ChatGroq (LLaMA 3.1 via Groq API)
+       │      │
+       └── END
+       │
+       ▼
+  AI response returned
+       │
+       ▼
+  Displayed in Streamlit chat
+```
+
+- **`ChatState`** — a `TypedDict` holding a list of messages; `add_messages` ensures messages are appended, not overwritten
+- **`chat_node`** — the only graph node; invokes the LLM and returns the response
+- **`InMemorySaver`** — checkpoints conversation state in memory, keyed by `thread_id`
+- **`CONFIG`** — passes `thread_id: "thread_1"` to the graph so it can recall prior messages
+
+---
+
+## 🔒 Security Notes
+
+- **Never commit your `.env` file** — add it to `.gitignore`
+- Your `.gitignore` should include:
+
+```gitignore
+.env
+venv/
+__pycache__/
+*.pyc
+```
+
+---
+
+## 🛠️ Possible Improvements
+
+- [ ] Support for multiple chat sessions (dynamic `thread_id`)
+- [ ] Persistent storage with a database (e.g., SQLite via `SqliteSaver`)
+- [ ] Streaming responses with `chatbot.stream(...)`
+- [ ] Swap model (e.g., `llama-3.3-70b-versatile` for stronger reasoning)
+- [ ] Add system prompt customization from the UI
+
+---
+
+## 📜 License
+
+MIT License — feel free to use, modify, and distribute.
